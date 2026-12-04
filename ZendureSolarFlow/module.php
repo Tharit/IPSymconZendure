@@ -53,6 +53,7 @@ class ZendureSolarFlow extends IPSModule
         'Heating'          => ['heatState',       VARIABLETYPE_BOOLEAN, '~Switch',               43, self::BOOL,       false],
         'ReverseFlow'      => ['reverseState',    VARIABLETYPE_BOOLEAN, '~Switch',               44, self::BOOL,       true],
         'SocLimit'         => ['socLimit',        VARIABLETYPE_INTEGER, 'Zendure.SocLimit',      45, self::RAW,        false],
+        'SocStatus'        => ['socStatus',       VARIABLETYPE_INTEGER, 'Zendure.SocStatus',     48, self::RAW,        true],
         'BatteryVoltage'   => ['BatVolt',         VARIABLETYPE_FLOAT,   '~Volt',                 46, self::CENTI,      true],
         'RSSI'             => ['rssi',            VARIABLETYPE_INTEGER, 'Zendure.RSSI',          47, self::RAW,        true],
         'AcMode'           => ['acMode',          VARIABLETYPE_INTEGER, 'Zendure.AcMode',        50, self::RAW,        false],
@@ -77,7 +78,7 @@ class ZendureSolarFlow extends IPSModule
         'SolarPower' => 'Solar power', 'SolarPower1' => 'PV1 power', 'SolarPower2' => 'PV2 power', 'SolarPower3' => 'PV3 power',
         'SolarPower4' => 'PV4 power', 'OffGridPower' => 'Off-grid socket power', 'Temperature' => 'Device temperature',
         'GridState' => 'Grid', 'Bypass' => 'Bypass', 'Heating' => 'Battery heating', 'ReverseFlow' => 'Reverse flow',
-        'SocLimit' => 'SoC limit state', 'BatteryVoltage' => 'Battery voltage', 'RSSI' => 'Wi-Fi signal',
+        'SocLimit' => 'SoC limit state', 'SocStatus' => 'SoC calibration', 'BatteryVoltage' => 'Battery voltage', 'RSSI' => 'Wi-Fi signal',
         'AcMode' => 'AC mode', 'OutputLimit' => 'Output limit', 'InputLimit' => 'Input limit',
         'MaxOutputPower' => 'Maximum output power', 'MaxChargePower' => 'Maximum charge power',
         'MinSoc' => 'Minimum SoC', 'MaxSoc' => 'Maximum SoC', 'GridOffMode' => 'Off-grid socket mode',
@@ -541,6 +542,11 @@ class ZendureSolarFlow extends IPSModule
             [0, $this->Translate('Normal'),          '', -1],
             [1, $this->Translate('Max SoC reached'), '', -1],
             [2, $this->Translate('Min SoC reached'), '', -1],
+        ]);
+        // socStatus: 0 operation, 1 auto-calibration (Zendure-HA before 2.0, translations/en.json soc_status)
+        $this->RegisterProfileIntegerEx('Zendure.SocStatus', 'Battery', '', '', [
+            [0, $this->Translate('Operation'),   '', -1],
+            [1, $this->Translate('Calibrating'), '', 0xFFA500],
         ]);
         $this->RegisterProfileIntegerEx('Zendure.AcMode', 'Information', '', '', [
             [1, $this->Translate('Charge'),    '', -1],

@@ -32,7 +32,7 @@ Created at once: online state, last update, SoC, battery state, output to home, 
 battery charge/discharge power, device temperature, grid, bypass, battery heating, SoC limit state,
 AC mode, output/input limit, maximum output/charge power, and the controls below.
 Created on the first report that carries them: solar power (total, PV1-4), off-grid socket power, reverse
-flow, battery voltage, Wi-Fi signal, automatic heating, LED.
+flow, battery voltage, Wi-Fi signal, SoC calibration, automatic heating, LED.
 Per battery pack (from `packData`): SoC, state, power, temperature, voltage, current.
 
 Reports can be partial: only the properties a report carries are updated.
