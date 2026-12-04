@@ -17,6 +17,8 @@
             "Last update": "Letzte Aktualisierung",
             "Net power to home": "Nettoleistung ins Haus",
             "Power setpoint": "Leistungs-Sollwert",
+            "Energy charged": "Energie geladen",
+            "Energy discharged": "Energie entladen",
 
             "State of charge": "Ladestand",
             "Battery state": "Batteriezustand",

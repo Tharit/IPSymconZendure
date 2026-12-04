@@ -112,6 +112,8 @@ class ZendureSolarFlow extends IPSModule
         $this->RegisterVariableInteger('LastUpdate', $this->Translate('Last update'), '~UnixTimestamp', 2);
         $this->RegisterVariableInteger('NetPower', $this->Translate('Net power to home'), 'Zendure.Power', 22);
         $this->RegisterVariableInteger('Setpoint', $this->Translate('Power setpoint'), 'Zendure.Setpoint', 60);
+        $this->RegisterVariableFloat('EnergyCharged', $this->Translate('Energy charged'), '~Electricity', 31);
+        $this->RegisterVariableFloat('EnergyDischarged', $this->Translate('Energy discharged'), '~Electricity', 32);
         $this->EnableAction('Setpoint');
 
         foreach (self::VALUES as $ident => $def) {
@@ -285,6 +287,8 @@ class ZendureSolarFlow extends IPSModule
         if (!is_array($props)) {
             $props = [];
         }
+        // before the new values: the power of the previous report held until now
+        $this->IntegrateEnergy();
         foreach (self::VALUES as $ident => $def) {
             if (!array_key_exists($def[0], $props)) {
                 continue;
@@ -316,6 +320,36 @@ class ZendureSolarFlow extends IPSModule
                 $this->SetValue('Online', true);
             }
         }
+    }
+
+    /**
+     * kWh counters at the AC side, from GridInput (charged) and HomeOutput (discharged), as Zendure-HA's
+     * integrator (sensor.py _aggregate): the power of the last report counts until the next report.
+     * The device reports every few seconds, also at 0 W, so no timer. After a gap longer than OfflineTimeout
+     * the power in between is unknown: nothing is counted, the integration starts again from now.
+     */
+    private function IntegrateEnergy()
+    {
+        if (!IPS_SemaphoreEnter('ZSF_Energy_' . $this->InstanceID, 2000)) {
+            return;
+        }
+        $now = microtime(true);
+        $last = (float) $this->GetBuffer('EnergyTime');
+        $this->SetBuffer('EnergyTime', (string) $now);
+        $dt = $now - $last;
+        if ($last > 0 && $dt > 0 && $dt <= $this->ReadPropertyInteger('OfflineTimeout')) {
+            $this->AddEnergy('EnergyCharged', $this->GetValueOr('GridInput', 0), $dt);
+            $this->AddEnergy('EnergyDischarged', $this->GetValueOr('HomeOutput', 0), $dt);
+        }
+        IPS_SemaphoreLeave('ZSF_Energy_' . $this->InstanceID);
+    }
+
+    private function AddEnergy(string $ident, int $watts, float $seconds)
+    {
+        if ($watts <= 0) {
+            return;
+        }
+        $this->SetValue($ident, $this->GetValue($ident) + $watts * $seconds / 3600000.0);
     }
 
     /** One battery pack (packData entry): a few variables per pack, created on first sight. */

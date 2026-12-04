@@ -37,6 +37,23 @@ Per battery pack (from `packData`): SoC, state, power, temperature, voltage, cur
 
 Reports can be partial: only the properties a report carries are updated.
 
+### Energy counters
+
+The device reports no energy totals, so the module integrates the AC power itself, as Zendure-HA does:
+
+| Variable | Integrates | Meaning |
+|---|---|---|
+| Energy charged (kWh) | Input from grid | What went into the device at the AC side |
+| Energy discharged (kWh) | Output to home | What came out of the device at the AC side |
+
+- Each report's power counts until the next report. The device reports every few seconds, also at 0 W.
+- After a gap longer than *Offline after no report for*, the power in between is unknown: nothing is counted.
+- They rely on the device's own power readings (accuracy unknown). Standby draw from the grid is probably not
+  in them; a load on the off-grid socket may count as charged (both unverified).
+- Discharged ÷ charged over a period that starts and ends at the same SoC is the round-trip efficiency at the
+  AC side.
+- For statistics, log them in the archive with aggregation type *Counter*.
+
 ## Controls
 
 | Variable | Writes | Notes |
