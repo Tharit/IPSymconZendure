@@ -1,0 +1,17 @@
+{
+	"id": "{E4F832F4-FB89-482E-8AA3-F51E2DD3A4EC}",
+	"name": "Zendure SolarFlow",
+	"type": 3,
+	"vendor": "Zendure",
+	"aliases":
+	[
+		"Zendure SolarFlow 2400 AC+",
+		"Zendure SolarFlow 2400 AC",
+		"Zendure SolarFlow 2400 Pro"
+	],
+	"parentRequirements": ["{043EA491-0325-4ADD-8FC2-A30C8EEB4D3F}"],
+	"childRequirements": [],
+	"implemented": ["{7F7632D9-FA40-4F38-8DEA-C83CD4325A32}"],
+	"prefix": "ZSF",
+	"url": "https://github.com/tharit/IPSymconZendure"
+}

@@ -1,0 +1,63 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Topics: <BaseTopic>/data/<ProductKey>/<DeviceId>/... from the device, <BaseTopic>/cmd/<ProductKey>/<DeviceId>/... to the device."
+        },
+        {
+            "name": "BaseTopic",
+            "type": "ValidationTextBox",
+            "caption": "Base topic"
+        },
+        {
+            "name": "ProductKey",
+            "type": "ValidationTextBox",
+            "caption": "Product key"
+        },
+        {
+            "name": "DeviceId",
+            "type": "ValidationTextBox",
+            "caption": "Device ID"
+        },
+        {
+            "name": "MaxPower",
+            "type": "NumberSpinner",
+            "caption": "Rated power (setpoint range)",
+            "suffix": "W",
+            "minimum": 100,
+            "maximum": 10000
+        },
+        {
+            "name": "OfflineTimeout",
+            "type": "NumberSpinner",
+            "caption": "Offline after no report for",
+            "suffix": "s",
+            "minimum": 30,
+            "maximum": 3600
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Request full report",
+            "onClick": "ZSF_Refresh($id);"
+        },
+        {
+            "type": "Button",
+            "caption": "Show firmware report",
+            "onClick": "echo ZSF_GetFirmware($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Configured"
+        },
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "Product key and device ID are required"
+        }
+    ]
+}

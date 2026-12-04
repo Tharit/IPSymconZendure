@@ -1,0 +1,12 @@
+{
+    "id": "{512BB784-7413-42F5-B570-CD64B20A2324}",
+    "name": "Zendure Local",
+    "author": "Martin Kleinhans",
+    "url": "https://github.com/tharit/IPSymconZendure",
+    "compatibility": {
+        "version": "6.0"
+    },
+    "version": "0.1",
+    "build": 1,
+    "date": 1796428800
+}
