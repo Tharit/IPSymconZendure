@@ -67,7 +67,8 @@ The device reports no energy totals, so the module integrates the AC power itsel
 | Automatic battery heating | `autoHeat` | |
 | LED | `lampSwitch` | |
 
-Variables are not set optimistically: the next report shows what the device accepted.
+A control variable takes the requested value as soon as the command is sent (Symcon convention, so callers
+such as an energy manager see their request accepted); the next report overwrites it with what the device took.
 
 Functions: `ZSF_SetPower($id, $watts)`, `ZSF_Refresh($id)`, `ZSF_WriteRaw($id, '{"prop": value}')`,
 `ZSF_GetFirmware($id)`.

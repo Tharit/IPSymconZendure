@@ -196,12 +196,13 @@ class ZendureSolarFlow extends IPSModule
                 $this->SetPower((int) $Value);
                 return;
             case 'MinSoc':
-                $this->WriteProperties(['minSoc' => (int) round(max(0, min(50, (float) $Value)) * 10)]);
-                $this->SetTimerInterval('FetchHems', 2000);
-                break;
             case 'MaxSoc':
-                $this->WriteProperties(['socSet' => (int) round(max(70, min(100, (float) $Value)) * 10)]);
-                $this->SetTimerInterval('FetchHems', 2000);
+                $value = $Ident === 'MinSoc' ? max(0, min(50, (float) $Value)) : max(70, min(100, (float) $Value));
+                $value = round($value);
+                $sent = $this->WriteProperties([self::VALUES[$Ident][0] => (int) ($value * 10)]);
+                if ($sent) {
+                    $this->SetTimerInterval('FetchHems', 2000);
+                }
                 break;
             case 'GridOffMode':
             case 'GridReverse':
@@ -209,24 +210,29 @@ class ZendureSolarFlow extends IPSModule
                 if ($value < 0 || $value > 2) {
                     throw new Exception('Invalid value');
                 }
-                $this->WriteProperties([self::VALUES[$Ident][0] => $value]);
+                $sent = $this->WriteProperties([self::VALUES[$Ident][0] => $value]);
                 break;
             case 'SmartMode':
             case 'AutoHeat':
             case 'Lamp':
-                $this->WriteProperties([self::VALUES[$Ident][0] => $Value ? 1 : 0]);
+                $value = (bool) $Value;
+                $sent = $this->WriteProperties([self::VALUES[$Ident][0] => $value ? 1 : 0]);
                 break;
             default:
                 throw new Exception('Invalid Ident');
         }
-        // no optimistic SetValue: the next report shows what the device took
+        // Symcon convention: the variable takes the requested value once the command is out, so a caller
+        // (e.g. an energy manager) sees its request accepted; the next report overwrites it with what the device took
+        if ($sent) {
+            $this->SetValueIfChanged($Ident, $value);
+        }
     }
 
     /**
      * Power setpoint in W: > 0 discharges to the home, < 0 charges from the grid, 0 stops.
      * Same limits as Zendure-HA's _limits() (solarflow.py:45-51): acMode 1 charges, 2 discharges.
      */
-    public function SetPower(int $Watts)
+    public function SetPower(int $Watts): bool
     {
         $max = $this->ReadPropertyInteger('MaxPower');
         $out = $this->GetValueOr('MaxOutputPower', $max) ?: $max;
@@ -239,7 +245,12 @@ class ZendureSolarFlow extends IPSModule
         } else {
             $props = ['acMode' => 2, 'outputLimit' => 0, 'inputLimit' => 0];
         }
-        $this->WriteProperties($props);
+        if (!$this->WriteProperties($props)) {
+            return false;
+        }
+        // as RequestAction: show the (clamped) setpoint at once; the next report with the limits confirms or corrects it
+        $this->SetValueIfChanged('Setpoint', $Watts);
+        return true;
     }
 
     /** Ask the device for a full report. */
@@ -434,17 +445,17 @@ class ZendureSolarFlow extends IPSModule
         return $v >= 32768 ? $v - 65536 : $v;
     }
 
-    private function WriteProperties(array $properties)
+    private function WriteProperties(array $properties): bool
     {
-        $this->Publish('properties/write', ['properties' => $properties]);
+        return $this->Publish('properties/write', ['properties' => $properties]);
     }
 
     /** Publish to the device: messageId, timestamp and deviceId as Zendure-HA adds them (solarflow.py:188-198). */
-    private function Publish(string $sub, array $command, bool $envelope = true)
+    private function Publish(string $sub, array $command, bool $envelope = true): bool
     {
         if ($this->GetStatus() !== 102 || !$this->HasActiveParent()) {
             $this->SendDebug('Publish', 'not configured or no active MQTT server, dropped: ' . $sub, 0);
-            return;
+            return false;
         }
         if ($envelope) {
             $id = $this->ReadAttributeInteger('MessageId') + 1;
@@ -464,6 +475,7 @@ class ZendureSolarFlow extends IPSModule
             'Topic'            => $topic,
             'Payload'          => $payload,
         ], JSON_UNESCAPED_SLASHES));
+        return true;
     }
 
     private function DataTopic(): string
